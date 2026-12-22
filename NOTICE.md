@@ -1,0 +1,5 @@
+# Provenance des éléments distribués
+
+- Les JSONL sont des transformations du jeu Hotel Booking Demand attribué à Nuno Antonio, Ana de Almeida et Luis Nunes, « Hotel booking demand datasets », *Data in Brief* (2019), [DOI 10.1016/j.dib.2018.11.126](https://doi.org/10.1016/j.dib.2018.11.126), distribué notamment sur [Kaggle](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand), dont les métadonnées indiquent [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lire [data/README.md](data/README.md) et [docs/RAPPORT_YASSER.md](docs/RAPPORT_YASSER.md) pour les transformations et les limites de provenance.
+- Les adaptateurs LoRA et leurs tokenizers sont destinés au modèle [Qwen/Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct). Sa fiche indique Apache 2.0 ; vérifier ses conditions et conserver ses avis de licence lors de toute redistribution. Les poids du modèle de base ne figurent pas dans cette livraison.
+- Les métriques et journaux sont les fichiers exportés de Kaggle. La provenance et les limites du test final sont expliquées dans le rapport.

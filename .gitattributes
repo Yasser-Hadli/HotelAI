@@ -1,0 +1,3 @@
+# Keep reproducible text bytes and checksums across Windows, Linux and macOS.
+* text=auto eol=lf
+*.safetensors -text

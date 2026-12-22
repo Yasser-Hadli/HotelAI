@@ -1,0 +1,55 @@
+{
+  "source_sha256": "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
+  "source_rows": 119390,
+  "exact_duplicate_rows_removed_for_pilot": 31994,
+  "seed": 42,
+  "validation_start": "2016-11-01",
+  "test_start": "2017-02-01",
+  "fields": [
+    "hotel",
+    "arrival_date",
+    "lead_time",
+    "stays_in_weekend_nights",
+    "stays_in_week_nights",
+    "adults",
+    "children",
+    "babies",
+    "meal",
+    "market_segment",
+    "distribution_channel",
+    "reserved_room_type"
+  ],
+  "rows_eligible": 73896,
+  "partitions": {
+    "train": {
+      "eligible_rows": 50749,
+      "examples": 3000,
+      "label_counts": {
+        "0": 2156,
+        "1": 844
+      },
+      "booking_date_min": "2014-03-18",
+      "booking_date_max": "2016-10-30"
+    },
+    "validation": {
+      "eligible_rows": 6367,
+      "examples": 500,
+      "label_counts": {
+        "0": 298,
+        "1": 202
+      },
+      "booking_date_min": "2016-11-01",
+      "booking_date_max": "2017-01-30"
+    },
+    "test": {
+      "eligible_rows": 16780,
+      "examples": 500,
+      "label_counts": {
+        "0": 359,
+        "1": 141
+      },
+      "booking_date_min": "2017-02-01",
+      "booking_date_max": "2017-08-28"
+    }
+  }
+}

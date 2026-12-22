@@ -1,0 +1,24 @@
+{
+  "data_dir": "data/balanced",
+  "output": "outputs_v2",
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "epochs": 2.0,
+  "batch_size": 4,
+  "gradient_accumulation": 2,
+  "learning_rate": 0.0002,
+  "max_length": 512,
+  "seed": 42,
+  "trainable_parameters": 540672,
+  "total_parameters": 494573440,
+  "gpu": "Tesla T4",
+  "torch": "2.5.1+cu124",
+  "lora": {
+    "r": 8,
+    "alpha": 16,
+    "dropout": 0.05,
+    "targets": [
+      "q_proj",
+      "v_proj"
+    ]
+  }
+}
