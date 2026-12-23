@@ -1,0 +1,6 @@
+{"utc": "2026-12-23T15:23:43+00:00", "git": "cd85a44", "case": "santé", "status": 200, "result": {"status": "ok"}, "seconds": 0.01, "ok": true}
+{"utc": "2026-12-23T15:23:43+00:00", "git": "cd85a44", "case": "sans clé", "status": 401, "result": {"detail": "Clé API absente ou incorrecte."}, "seconds": 0.0, "ok": true}
+{"utc": "2026-12-23T15:23:43+00:00", "git": "cd85a44", "case": "date invalide", "status": 422, "result": {"detail": [{"loc": ["body"], "type": "value_error"}]}, "seconds": 0.01, "ok": true}
+{"utc": "2026-12-23T15:23:43+00:00", "git": "cd85a44", "case": "question", "status": 503, "result": {"detail": "Assistant indisponible. Vérifiez le module RAG, l’index et le modèle Ollama."}, "seconds": 0.0, "ok": false}
+{"utc": "2026-12-23T15:23:43+00:00", "git": "cd85a44", "case": "hors corpus", "status": 503, "result": {"detail": "Assistant indisponible. Vérifiez le module RAG, l’index et le modèle Ollama."}, "seconds": 0.0, "ok": false}
+{"utc": "2026-12-23T15:23:46+00:00", "git": "cd85a44", "case": "V2", "status": 200, "result": {"is_canceled": 0}, "seconds": 3.69, "ok": true}
