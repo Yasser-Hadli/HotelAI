@@ -20,22 +20,16 @@ Livrables : finetuning/train.py, finetuning/predict.py, finetuning/evaluate.py, 
 
 Acceptation : preuve d'un vrai entraînement (loss, paramètres LoRA, checkpoint chargé), comparaison avant/après sur le même test (macro-F1, précision/rappel/F1 classe 1, validité JSON, matrice de confusion). Ne pas promettre de meilleur score avant mesure. Toute sortie invalide doit être comptée et jamais masquée.
 
-## Mohammed — RAG (feature/rag)
+## Mohammed — RAG
 
-1. Rédiger 6 à 10 courts documents originaux de démonstration : annulation flexible, non-présentation, modification, remboursement, réservation de groupe, arrivée/départ, procédure de contact. Identifier version et source de chaque fichier ; préciser qu'il s'agit de règles fictives et non de règles officielles des hôtels du CSV.
-2. Ajouter la licence choisie avec le groupe, des identifiants stables et un corpus de 20 questions dont des questions sans réponse.
-3. Découper par sections (environ 200 à 400 mots max selon mesure), vectoriser via Ollama qwen3-embedding:0.6b ou un modèle léger compatible. Index local + cosinus ; pas de base vectorielle externe nécessaire.
-4. Retrouver top-k=3 passages pertinents ; comparer deux configurations sur des questions de validation. Mesurer hit@3 (et hit@1 si possible).
-5. Générer la réponse avec un LLM de base (ex. Ollama qwen2.5:1.5b), exclusivement d'après les extraits ; citer les identifiants reçus. Source non retrouvée, score insuffisant ou citation invalide : abstention.
-6. Vérifier les sources et tester les injections de consigne présentes dans des documents. Les documents ne sont pas des instructions.
-7. Exposer answer(question: str) selon docs/CONTRATS.md.
+Le RAG n'est pas encore intégré à `dev`. Un travail existe sur `origin/feature/rag` : coordonner sa reprise et ses écarts avec [la livraison RAG](LIVRAISON_MOHAMMED.md), sans repartir de zéro. La cible convenue prévoit six documents de démonstration, chunks de 120 à 180 mots avec chevauchement de 25 mots, embeddings Sentence Transformers multilingues, index NumPy et cosinus top-3, puis génération Ollama `qwen2.5:1.5b`. Ajuster le seuil sur le développement, vérifier les citations et s'abstenir lorsque les preuves sont insuffisantes. Les documents sont des données, pas des instructions.
 
-Livrables : rag/corpus/, rag/index.py, rag/retrieve.py, rag/answer.py, rag/questions.jsonl, tests, rapport indiquant hit@3, fidélité, citations et abstention. Le modèle de prédiction de Yasser n'est pas nécessaire au démarrage du RAG.
+L'interface est `rag.answer.answer(question: str) -> dict` selon [les contrats](CONTRATS.md). Le modèle de prédiction de Yasser n'est pas nécessaire au démarrage du RAG. Évaluer recherche, fidélité, citations et abstention ; les objectifs ne sont pas des résultats acquis.
 
 ## Adam — intégration (feature/integration)
 
 1. Construire FastAPI et les schémas Pydantic à partir des contrats. Développer d'abord contre des mocks explicitement signalés.
-2. Créer /health, /v1/predict et /v1/ask ; ne pas renvoyer de succès fictif si le modèle ou l'index manque.
+2. Maintenir /health, /predict et /ask ; ne pas renvoyer de succès fictif si le modèle ou l'index manque.
 3. Créer deux onglets Streamlit : prédiction d'annulation et assistant documentaire.
 4. Intégrer l'adapter LoRA de Yasser et l'index/moteur RAG de Mohammed. L'UI appelle les routes REST, pas directement le modèle.
 5. Tester cas valides, champs manquants, modèle indisponible, sortie JSON invalide, questions hors corpus, citations.
