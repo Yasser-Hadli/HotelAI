@@ -1,0 +1,15 @@
+FROM python:3.11-slim
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+COPY requirements-*.txt ./
+RUN python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple && \
+    set -- -r requirements-cpu.txt -r requirements-api.txt && \
+    if [ -f requirements-rag.txt ]; then set -- "$@" -r requirements-rag.txt; fi && \
+    python -m pip install "$@" && python -m pip check
+COPY finetuning/ finetuning/
+COPY hotelai/ hotelai/
+COPY models/v2/adapter/ models/v2/adapter/
+COPY rag/ rag/
+COPY api/ api/
+RUN test -s models/v2/adapter/adapter_model.safetensors
+CMD ["sh", "-c", "if [ -f rag/build_index.py ]; then python -m rag.build_index || echo 'Index indisponible, vérifier le corpus.'; fi; exec python -m uvicorn api.main:app --host 0.0.0.0 --port 8000"]
