@@ -1,6 +1,26 @@
 # HotelAI · Intégration d’Adam
 
-La branche `feature/integration-adam` part de `dev` au commit `4d50dcf`. L’API suit la partie C du guide de TP. Elle expose les routes sans préfixe et utilise les citations structurées de la partie B3. L’ancien exemple de `docs/CONTRATS.md` utilise encore des routes en /v1 et des sources sous forme de chaînes.
+L'API expose les routes sans préfixe et utilise des citations structurées. Les contrats actuels figurent dans [CONTRATS.md](CONTRATS.md). La branche distante `feature/rag` contient un travail non encore intégré à `dev` ; coordonner sa convergence avec [la livraison RAG](LIVRAISON_MOHAMMED.md).
+
+## Démarrage Windows PowerShell
+
+Depuis la racine avec Python 3.11 :
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+.\.venv\Scripts\python.exe -m pip install -r requirements-cpu.txt -r requirements-app.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m finetuning.verify_artifacts
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Copier `.env.example` vers `.env` sans écraser un fichier existant et y définir une clé `API_KEY` privée. Dans deux terminaux à la racine :
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1
+.\.venv\Scripts\python.exe -m streamlit run ui/app.py --server.address 127.0.0.1
+```
 
 ## Démarrage local sur macOS Apple Silicon
 
@@ -45,7 +65,7 @@ Ouvrir [Streamlit](http://127.0.0.1:8501) ou [Swagger](http://127.0.0.1:8000/doc
 
 ## Assistant documentaire
 
-Au moment de la recette, rag/ contient seulement .gitkeep. Après intégration du travail de Mohammed, vérifier le contrat, installer requirements-rag.txt et lancer Ollama localement avec `ollama serve` si nécessaire. Dans un autre terminal, exécuter `ollama pull qwen2.5:1.5b` puis `.venv/bin/python -m rag.build_index`. Redémarrer FastAPI. Le modèle utilisé par Ollama est distinct du modèle de prédiction.
+Sur cette branche avant intégration, rag/ contient seulement .gitkeep. Après intégration du travail de Mohammed, vérifier le contrat, installer requirements-rag.txt et lancer Ollama localement avec `ollama serve` si nécessaire. Dans un autre terminal, exécuter `ollama pull qwen2.5:1.5b` puis `.venv/bin/python -m rag.build_index`. Redémarrer FastAPI. Le modèle utilisé par Ollama est distinct du modèle de prédiction.
 
 ## Docker Compose
 
@@ -58,7 +78,7 @@ docker compose ps
 docker compose down
 ```
 
-Libérer les ports locaux avant le démarrage ou définir API_PORT et UI_PORT. Adapter API_URL pour le script en cas de changement. Les volumes conservent les téléchargements. Ollama reste interne à Compose. L’image API copie rag/ et l’adaptateur V2. Au démarrage, elle tente de construire l’index si le module est présent. Après intégration du corpus, reconstruire les images et contrôler les citations et l’abstention.
+Libérer les ports locaux avant le démarrage ou définir API_PORT et UI_PORT. Adapter API_URL pour le script en cas de changement. Les volumes conservent les téléchargements. Ollama reste interne à Compose. L’image API copie rag/ et l’adaptateur V2. La validation Compose, la construction des images, leur démarrage, une prédiction réelle et un RAG complet sont des vérifications distinctes ; ne pas déduire les dernières des premières. La santé indique uniquement la vivacité de l’API. Au démarrage, elle tente de construire l’index si le module est présent. Après intégration du corpus, reconstruire les images et contrôler les citations et l’abstention.
 
 ## Vérifications
 

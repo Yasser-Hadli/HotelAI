@@ -1,3 +1,4 @@
+import logging
 import os
 from contextlib import asynccontextmanager
 from secrets import compare_digest
@@ -11,7 +12,9 @@ from pydantic import ValidationError
 
 from api import services
 from api.schemas import Answer, Booking, Prediction, Question
-from finetuning.predict import InvalidModelResponseError
+from finetuning.predict import InvalidModelResponseError, ModelUnavailableError
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -49,12 +52,19 @@ def invoke(service, payload, schema, unavailable):
     try:
         result = service(payload)
     except InvalidModelResponseError:
+        logger.warning("Réponse invalide : %s", schema.__name__)
         raise HTTPException(502, "Réponse du modèle invalide.") from None
+    except (ModelUnavailableError, ImportError, OSError):
+        logger.warning("Service indisponible : %s", schema.__name__)
+        raise HTTPException(503, unavailable) from None
     except Exception:
+        # Les messages et traces d'exceptions peuvent contenir des secrets ou des données.
+        logger.error("Erreur inattendue du service : %s", schema.__name__)
         raise HTTPException(503, unavailable) from None
     try:
         return schema.model_validate(result)
     except ValidationError:
+        logger.warning("Réponse non conforme : %s", schema.__name__)
         raise HTTPException(502, "Réponse du modèle invalide.") from None
 
 

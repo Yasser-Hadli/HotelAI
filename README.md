@@ -1,46 +1,105 @@
-﻿# HotelAI — Sprint 0 | Yasser · Mohamed · Adam
+# HotelAI
 
-Prototype académique d'assistance au responsable des réservations. Deux fonctions indépendantes et complémentaires :
-1. un LLM réellement ajusté (fine-tuning LoRA) qui produit une prédiction binaire `is_canceled` ;
-2. un assistant RAG qui répond à partir de procédures hôtelières de démonstration, avec citations.
+HotelAI est un prototype académique d'aide au responsable des réservations : il estime une classe d'annulation à partir d'une réservation et prévoit un assistant documentaire distinct. Il ne prend aucune décision sur une réservation.
 
-Le jeu de données Hotel Booking Demand est public, sous CC BY 4.0. Les exemples SFT inclus sont des sérialisations de données tabulaires. Les fichiers Kaggle comprennent deux entraînements LoRA et leurs résultats : V2 est l'adaptateur officiel. Leurs limites et les points de provenance non vérifiables sont présentés dans le rapport. L'API et le RAG restent à réaliser par leurs responsables.
+## Objectifs et architecture
 
-## Démarrage (Windows PowerShell, Python 3.11 recommandé)
+Le projet réunit un dataset ouvert, un fine-tuning réel et un RAG à intégrer. Sur cette branche, l'API, l'interface et la prédiction V2 fonctionnent ; le RAG n'est pas intégré à `dev`. Un travail existe déjà sur `origin/feature/rag` : sa convergence avec le contrat doit être coordonnée avant fusion.
+
+```mermaid
+flowchart LR
+    U[Utilisateur] --> UI[Streamlit · opérationnel]
+    UI --> API[FastAPI · opérationnelle]
+    API --> V2[Prédiction LoRA V2 · opérationnelle]
+    API -. futur .-> RAG[RAG · en intégration]
+    RAG -.-> O[Ollama · futur parcours documentaire]
+```
+
+- **Yasser Hadli** : dataset, fine-tuning et intégration générale.
+- **Adam Biloul** : API, Streamlit, authentification, tests et déploiement.
+- **Mohammed Benhayoun Sadafi** : corpus, recherche, génération, citations et évaluation RAG.
+
+## Données et modèle
+
+[Hotel Booking Demand](https://doi.org/10.1016/j.dib.2018.11.126), de Nuno Antonio, Ana de Almeida et Luis Nunes, est un jeu ouvert ; l'[article original](https://pmc.ncbi.nlm.nih.gov/articles/PMC6297060/) est sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) et les données sont fournies avec lui. Le projet utilise aussi la [distribution Kaggle](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand), attribuée dans [data/README.md](data/README.md). Le CSV brut n'est pas inclus. Les JSONL sont des sélections transformées ; la provenance exacte du rééquilibrage et du test final n'est pas entièrement reproductible.
+
+Le modèle `Qwen/Qwen2.5-0.5B-Instruct` a été ajusté par LoRA. L'adaptateur officiel est `models/v2/adapter`, tandis que les poids de base sont téléchargés séparément. `finetuning.predict.predict(booking)` retourne la classe entière `is_canceled` : 0 pour séjour prévu, 1 pour annulation ou non-présentation prévue.
+
+| Test final V2, 500 exemples | Valeur |
+|---|---:|
+| Accuracy | 60,8 % |
+| Précision classe 1 | 33,62 % |
+| Rappel classe 1 | 65 % |
+| F1 classe 1 | 44,32 % |
+| F1 macro | 57,04 % |
+| TN / FP / FN / TP | 226 / 154 / 42 / 78 |
+
+Ces résultats historiques sont dans [artifacts/v2/final_test_results.json](artifacts/v2/final_test_results.json), sans prédictions individuelles permettant de recalculer la matrice. La prédiction n'est pas une probabilité calibrée et le modèle produit des fausses alertes. Les données historiques et la sélection limitent sa généralisation ; ce n'est pas un produit validé en production. Voir [le rapport de Yasser](docs/RAPPORT_YASSER.md).
+
+## Installation locale
+
+Python 3.11 et une connexion pour le premier téléchargement de Qwen sont nécessaires. Intel UHD utilise le CPU, pas CUDA. Depuis la racine sous Windows PowerShell :
 
 ```powershell
-cd HotelAI_Sprint0
 py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+.\.venv\Scripts\python.exe -m pip install -r requirements-cpu.txt -r requirements-app.txt
+.\.venv\Scripts\python.exe -m pip check
 ```
 
-Les fichiers JSONL de ce sprint sont déjà inclus. Pour les régénérer, placer le CSV original à `data/raw/hotel_bookings.csv` (il n'est pas inclus dans l'archive), puis lancer :
+Sur Linux CPU :
 
-```powershell
-.\.venv\Scripts\python.exe -m hotelai.prepare_data
+```bash
+python3.11 -m venv .venv
+.venv/bin/python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+.venv/bin/python -m pip install -r requirements-cpu.txt -r requirements-app.txt
+.venv/bin/python -m pip check
 ```
 
-macOS/Linux : créer le venv avec `python3 -m venv .venv`, puis utiliser `./.venv/bin/python` dans ces mêmes commandes.
+Sur macOS, utiliser le même venv et `python -m pip install torch==2.5.1 -r requirements-cpu.txt -r requirements-app.txt` ; voir [déploiement](docs/DEPLOIEMENT.md). Les versions directes sont fixées, pas toutes les transitives. Après livraison et validation du RAG, installer aussi son `requirements-rag.txt` dans cet environnement.
 
-## Répartition
+## Configuration et lancement
 
-- **Yasser** : préparation des données, fine-tuning LoRA et évaluation comparative ; livraison V2 pour l'intégration.
-- **Mohamed** : corpus ouvert de démonstration, retrieval, RAG, évaluation de recherche et de réponses.
-- **Adam** : API FastAPI/Pydantic, UI Streamlit, tests et intégration.
+Copier `.env.example` vers `.env` sans écraser un fichier existant ; définir `API_KEY` avec une clé aléatoire longue et privée. Ne jamais la commettre ni l'afficher. `API_URL` cible l'API, `API_TIMEOUT` règle le délai de lecture de l'interface ; `OLLAMA_URL` et `OLLAMA_MODEL` sont destinés au futur RAG. Le fichier `.env` est ignoré par Git.
 
-Lire [le plan détaillé](docs/PLAN_TRAVAIL.md), [les contrats](docs/CONTRATS.md), [la provenance des données](data/README.md).
+Depuis deux terminaux à la racine, avec l'environnement activé ou le chemin Python correspondant :
 
-## Fine-tuning : état et utilisation
+```bash
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1
+python -m streamlit run ui/app.py --server.address 127.0.0.1
+```
 
-Lire le [guide de fine-tuning](docs/FINE_TUNING.md), le [rapport technique](docs/RAPPORT_YASSER.md) et le [contrat de livraison à Adam](docs/LIVRAISON_ADAM.md). Installer l'environnement CPU selon le contrat. L'adaptateur officiel `models/v2/adapter` est inclus dans Git, pas le modèle de base Qwen ni les checkpoints. Les résultats et configurations sont dans `artifacts/v1` et `artifacts/v2` ; le test final V2 est différent du test initial. L'adaptateur V1 est conservé localement, hors Git. Le [guide Kaggle](docs/KAGGLE.md) et le notebook décrivent le pilote initial, pas la procédure qui a produit V2.
+Ouvrir `http://127.0.0.1:8501` ; la documentation API est sur `http://127.0.0.1:8000/docs`. Les POST `/predict` et `/ask` exigent `X-API-Key`. `/health` vérifie uniquement que le processus API répond, sans charger ni vérifier les modèles. `/ask` renvoie 503 tant que le RAG est absent. Voir [contrats](docs/CONTRATS.md). Le premier appel de prédiction peut être lent ; ajuster `API_TIMEOUT` si nécessaire.
 
-Sur le test final V2 (500 réservations), le rappel des annulations est de 65 %, le F1 macro de 57,04 % et l'accuracy de 60,8 %. Le modèle initial obtient respectivement 0 %, 43,18 % et 76 % sur ce même fichier. V2 détecte davantage d'annulations mais produit 154 fausses alertes ; ce n'est pas un modèle validé en production.
+## Docker et tests
 
-## Organisation Git proposée
+Après configuration de `API_KEY` dans `.env` :
 
-Créer un dépôt GitHub nommé HotelAI. Le groupe initialise `main` à partir du starter, puis crée `feature/finetuning`, `feature/rag` et `feature/integration`. Chaque personne travaille dans son propre dossier, pousse ses changements et ouvre une pull request. Ne commettre ni secrets, ni checkpoints volumineux, ni CSV brut inutilement. Aucun dépôt distant n'a été créé par ce starter.
+```bash
+docker compose config --quiet
+docker compose up -d --build
+docker compose ps
+# Après usage, conserve les volumes :
+docker compose down
+```
 
-## Périmètre
+Compose expose l'API et l'UI en localhost ; Ollama reste sur le réseau Compose. Le téléchargement initial des images et des modèles peut être volumineux. La construction automatique de l'index à l'arrivée du RAG et le pipeline documentaire complet devront être vérifiés après son intégration. Voir [déploiement](docs/DEPLOIEMENT.md).
 
-Projet pédagogique, pas système hôtelier validé en production. Les procédures du RAG sont fictives et ne décrivent aucun hôtel réel. Le LLM ne décide pas d'annuler une réservation. La prédiction n'est pas une probabilité calibrée.
+```bash
+python -m pip check
+python -m finetuning.verify_artifacts
+python -m pytest -q
+# Inférence réelle CPU, avec poids de base disponibles :
+python -m finetuning.smoke_cpu
+```
+
+Les tests unitaires utilisent des simulations et n'imposent ni téléchargement du modèle ni Ollama. La recette réelle est décrite dans [RECETTE_FINALE.md](docs/RECETTE_FINALE.md).
+
+## Travail en équipe et documentation
+
+`dev` est la branche d'intégration ; travailler sur une branche dédiée et ouvrir une pull request vers `dev`. Coordonner avec le travail RAG déjà présent sur `feature/rag` avant toute nouvelle branche ou fusion. Ne pas commettre les secrets, caches, index générés, CSV brut ou checkpoints.
+
+- [Plan de travail](docs/PLAN_TRAVAIL.md) et [contrats HTTP](docs/CONTRATS.md)
+- [Livraison à Mohammed](docs/LIVRAISON_MOHAMMED.md) et [recette finale](docs/RECETTE_FINALE.md)
+- [Fine-tuning](docs/FINE_TUNING.md), [livraison modèle](docs/LIVRAISON_ADAM.md), [rapport Yasser](docs/RAPPORT_YASSER.md)
+- [Déploiement](docs/DEPLOIEMENT.md) et [provenance des données](data/README.md)
