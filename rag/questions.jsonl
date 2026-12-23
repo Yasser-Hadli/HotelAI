@@ -1,0 +1,20 @@
+{"id": "q01", "question": "Jusqu'à quand peut-on annuler gratuitement un tarif flexible ?", "expected": ["annulation_flexible#01"]}
+{"id": "q02", "question": "Comment un client annule-t-il sa réservation ?", "expected": ["annulation_flexible#02"]}
+{"id": "q03", "question": "Un tarif non remboursable peut-il être annulé sans frais ?", "expected": ["annulation_flexible#03", "remboursement#02"]}
+{"id": "q04", "question": "Qu'est-ce qu'un no-show ?", "expected": ["non_presentation#01"]}
+{"id": "q05", "question": "Que facture-t-on quand le client ne se présente pas ?", "expected": ["non_presentation#02"]}
+{"id": "q06", "question": "Le client arrivera tard dans la nuit, garde-t-il sa chambre ?", "expected": ["non_presentation#03"]}
+{"id": "q07", "question": "Peut-on changer les dates d'une réservation flexible ?", "expected": ["modification#01"]}
+{"id": "q08", "question": "Comment ajouter un lit bébé à une réservation ?", "expected": ["modification#02"]}
+{"id": "q09", "question": "En combien de temps suis-je remboursé après une annulation ?", "expected": ["remboursement#01"]}
+{"id": "q10", "question": "Comment contester une facture ?", "expected": ["remboursement#03"]}
+{"id": "q11", "question": "À partir de combien de chambres parle-t-on de réservation de groupe ?", "expected": ["reservation_groupe#01"]}
+{"id": "q12", "question": "Quand faut-il envoyer la liste nominative d'un groupe ?", "expected": ["reservation_groupe#02"]}
+{"id": "q13", "question": "Quels frais pour un groupe qui annule des chambres une semaine avant ?", "expected": ["reservation_groupe#03"]}
+{"id": "q14", "question": "À quelle heure la chambre est-elle disponible ?", "expected": ["arrivee_depart#01"]}
+{"id": "q15", "question": "Combien coûte un départ tardif ?", "expected": ["arrivee_depart#02"]}
+{"id": "q16", "question": "Quels sont les horaires du service des réservations au téléphone ?", "expected": ["contact#01"]}
+{"id": "q17", "question": "Que signifie is_canceled ?", "expected": ["donnees_reservation#01"]}
+{"id": "q18", "question": "Quel est le prix d'une chambre double en août ?", "expected": []}
+{"id": "q19", "question": "Quelle sera la météo sur Mars demain ?", "expected": []}
+{"id": "q20", "question": "L'hôtel accepte-t-il les animaux de compagnie ?", "expected": []}
