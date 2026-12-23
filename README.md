@@ -1,4 +1,4 @@
-# HotelAI — Sprint 0 | Yasser · Mohammed · Adam
+﻿# HotelAI — Sprint 0 | Yasser · Mohamed · Adam
 
 Prototype académique d'assistance au responsable des réservations. Deux fonctions indépendantes et complémentaires :
 1. un LLM réellement ajusté (fine-tuning LoRA) qui produit une prédiction binaire `is_canceled` ;
@@ -26,7 +26,7 @@ macOS/Linux : créer le venv avec `python3 -m venv .venv`, puis utiliser `./.ven
 ## Répartition
 
 - **Yasser** : préparation des données, fine-tuning LoRA et évaluation comparative ; livraison V2 pour l'intégration.
-- **Mohammed** : corpus ouvert de démonstration, retrieval, RAG, évaluation de recherche et de réponses.
+- **Mohamed** : corpus ouvert de démonstration, retrieval, RAG, évaluation de recherche et de réponses.
 - **Adam** : API FastAPI/Pydantic, UI Streamlit, tests et intégration.
 
 Lire [le plan détaillé](docs/PLAN_TRAVAIL.md), [les contrats](docs/CONTRATS.md), [la provenance des données](data/README.md).
