@@ -1,0 +1,32 @@
+services:
+  ollama:
+    image: ollama/ollama
+    volumes: ["ollama_cache:/root/.ollama"]
+  api:
+    build: {context: ., dockerfile: Dockerfile.api}
+    environment:
+      API_KEY: ${API_KEY:?API_KEY required}
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b}
+      HF_HOME: /cache/hf
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
+    volumes: ["hf_cache:/cache/hf"]
+    depends_on: [ollama]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  ui:
+    build: {context: ., dockerfile: Dockerfile.ui}
+    environment:
+      API_KEY: ${API_KEY:?API_KEY required}
+      API_URL: http://api:8000
+      API_TIMEOUT: ${API_TIMEOUT:-180}
+    ports: ["127.0.0.1:${UI_PORT:-8501}:8501"]
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  ollama_cache:
+  hf_cache:

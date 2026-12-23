@@ -1,0 +1,8 @@
+FROM python:3.11-slim
+WORKDIR /app
+COPY requirements-ui.txt .
+RUN python -m pip install --no-cache-dir -r requirements-ui.txt && python -m pip check
+COPY hotelai/ hotelai/
+COPY data/prepared/train.jsonl data/prepared/
+COPY ui/ ui/
+CMD ["python", "-m", "streamlit", "run", "ui/app.py", "--server.address=0.0.0.0", "--browser.gatherUsageStats=false"]
